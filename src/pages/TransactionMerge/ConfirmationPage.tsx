@@ -25,7 +25,7 @@ import isSearchTopmostFullScreenRoute from '@libs/Navigation/helpers/isSearchTop
 import Navigation from '@libs/Navigation/Navigation';
 import type {PlatformStackScreenProps} from '@libs/Navigation/PlatformStackNavigation/types';
 import type {MergeTransactionNavigatorParamList} from '@libs/Navigation/types';
-import {findSelfDMReportID} from '@libs/ReportUtils';
+import {findSelfDMReportID, getReportOrDraftReport, getReportTransactions} from '@libs/ReportUtils';
 import type {SkeletonSpanReasonAttributes} from '@libs/telemetry/useSkeletonSpan';
 import CONST from '@src/CONST';
 import ONYXKEYS from '@src/ONYXKEYS';
@@ -106,6 +106,15 @@ function ConfirmationPage({route}: ConfirmationPageProps) {
         }
 
         if (reportIDToDismiss && reportID !== targetTransaction.reportID) {
+            const transactionsOfDeletableReport = getReportTransactions(reportIDToDismiss);
+            if (transactionsOfDeletableReport.length === 1) {
+                const parentChatReportID = getReportOrDraftReport(reportIDToDismiss)?.parentReportID;
+                if (parentChatReportID) {
+                    Navigation.dismissModalWithReport({reportID: parentChatReportID});
+                    return;
+                }
+            }
+
             Navigation.dismissModalWithReport({reportID: reportIDToDismiss});
             return;
         }
